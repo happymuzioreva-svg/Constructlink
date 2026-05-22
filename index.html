@@ -330,26 +330,37 @@
     document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
     document.getElementById('plan-'+plan)?.classList.add('selected');
     document.getElementById('payment-section').style.display = plan === 'free' ? 'none' : 'block';
+    if (plan !== 'free') selectPaymentMethod('ecocash');
   };
 
   window.selectPaymentMethod = function(method) {
     document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('pay-'+method)?.classList.add('active');
     const instructions = document.getElementById('payment-instructions');
-    const prices = { standard: 10, featured: 25 };
+    const prices = { standard: 5, featured: 10 };
     const price = prices[selectedPlan] || 0;
+    const ref = 'CL-' + Date.now().toString().slice(-6);
 
     const msgs = {
-      ecocash: `<strong>EcoCash Payment</strong><br>Send $${price} to <strong>0771 234 567</strong> (ConstructLink Zimbabwe)<br>Use reference: <strong>CL-${Date.now().toString().slice(-6)}</strong><br>Send screenshot to our WhatsApp after payment.`,
-      paynow: `<strong>Paynow Zimbabwe</strong><br>Pay $${price} at <a href="https://www.paynow.co.zw" target="_blank">paynow.co.zw</a><br>Merchant: <strong>ConstructLink Zimbabwe</strong><br>Reference: <strong>CL-${Date.now().toString().slice(-6)}</strong>`,
-      paypal: `<strong>PayPal</strong><br>Send $${price} to <strong>payments@constructlink.co.zw</strong><br>Note: Your business name + ConstructLink listing<br>We'll activate your listing within 2 hours.`,
-      whatsapp: `<strong>Pay via WhatsApp</strong><br>Message us on <strong>+263 77 123 4567</strong><br>We'll arrange payment and activate your listing manually.`
+      ecocash: `<div class="ecocash-box">
+        <div class="ecocash-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          EcoCash Payment — $${price}
+        </div>
+        <div class="ecocash-steps">
+          <div class="ecocash-step"><span>1</span>Dial <strong>*151#</strong> on your phone</div>
+          <div class="ecocash-step"><span>2</span>Send <strong>$${price}</strong> to <strong>0784264290</strong></div>
+          <div class="ecocash-step"><span>3</span>Use reference: <strong>${ref}</strong></div>
+          <div class="ecocash-step"><span>4</span>Send your confirmation screenshot to <strong>+263 78 426 4290</strong> on WhatsApp</div>
+        </div>
+        <p class="ecocash-note">Your listing will be activated within 24 hours of payment confirmation.</p>
+      </div>`
     };
     instructions.innerHTML = msgs[method] || '';
     instructions.style.display = 'block';
   };
 
-  // ─── Utility ──────────────────────────────────────
+  // ─── Overlay navigation (full-page) ──────────────
   window.openModal = function(id) {
     document.getElementById(id).classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -410,29 +421,30 @@
 /* ─── Reset & Base ─── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --orange: #E85C0D;
-  --orange-dark: #C14D0A;
-  --orange-light: #FF7733;
-  --black: #0A0A0A;
-  --dark: #111111;
-  --dark2: #1A1A1A;
-  --dark3: #242424;
-  --mid: #333333;
-  --grey: #666666;
-  --light: #AAAAAA;
-  --white: #F5F0EB;
-  --cream: #FAF7F3;
-  --green: #2E7D32;
-  --font-head: 'Barlow Condensed', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+  --orange: #1A56DB;
+  --orange-dark: #1446B8;
+  --orange-light: #3B82F6;
+  --black: #060F1E;
+  --dark: #0B1F3A;
+  --dark2: #112444;
+  --dark3: #1A3060;
+  --mid: #1E3A6E;
+  --grey: #64748B;
+  --light: #94A3B8;
+  --white: #F0F6FF;
+  --cream: #F8FAFF;
+  --green: #059669;
+  --gold: #C9A84C;
+  --font-head: 'Playfair Display', Georgia, serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
   --radius: 8px;
-  --shadow: 0 4px 24px rgba(0,0,0,0.35);
+  --shadow: 0 4px 24px rgba(11,31,58,0.35);
 }
 html { scroll-behavior: smooth; }
 body { font-family: var(--font-body); background: var(--dark); color: var(--white); line-height: 1.6; overflow-x: hidden; }
 
 /* ─── Fonts ─── */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
 
 /* ─── Nav ─── */
 #main-nav {
@@ -457,20 +469,26 @@ body { font-family: var(--font-body); background: var(--dark); color: var(--whit
 /* ─── Hero ─── */
 .hero {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(150deg, #0A0A0A 0%, #1a0a00 50%, #0A0A0A 100%);
+  background: linear-gradient(150deg, #060F1E 0%, #0B2040 50%, #0B1F3A 100%);
   padding: 120px 32px 80px; text-align: center; position: relative; overflow: hidden;
 }
 .hero::before {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(232,92,13,0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(26,86,219,0.15) 0%, transparent 70%);
+}
+/* subtle grid texture */
+.hero::after {
+  content: ''; position: absolute; inset: 0; opacity: 0.03;
+  background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px);
+  background-size: 48px 48px; pointer-events: none;
 }
 .hero-content { position: relative; max-width: 860px; }
-.hero-eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); margin-bottom: 20px; }
+.hero-eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
 .hero h1 {
-  font-family: var(--font-head); font-size: clamp(3rem, 8vw, 6.5rem); font-weight: 900;
-  line-height: .95; letter-spacing: -2px; color: var(--white); margin-bottom: 24px;
+  font-family: var(--font-head); font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 900;
+  line-height: 1.05; letter-spacing: -1px; color: var(--white); margin-bottom: 24px;
 }
-.hero h1 em { color: var(--orange); font-style: normal; }
+.hero h1 em { color: var(--gold); font-style: italic; }
 .hero-sub { font-size: 1.1rem; color: var(--light); max-width: 560px; margin: 0 auto 40px; }
 
 .search-bar {
@@ -489,7 +507,7 @@ body { font-family: var(--font-body); background: var(--dark); color: var(--whit
 
 .hero-stats { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 48px; }
 .hero-stat { text-align: center; }
-.hero-stat .num { font-family: var(--font-head); font-size: 2.4rem; font-weight: 900; color: var(--orange); }
+.hero-stat .num { font-family: var(--font-head); font-size: 2.4rem; font-weight: 900; color: var(--gold); }
 .hero-stat .label { font-size: .78rem; color: var(--light); text-transform: uppercase; letter-spacing: 1px; }
 
 /* ─── Ticker ─── */
@@ -510,11 +528,18 @@ section { padding: 80px 32px; }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .cat-card {
   background: var(--dark3); border: 1px solid var(--mid); border-radius: var(--radius);
-  padding: 16px; text-align: center; cursor: pointer; transition: all .2s; text-decoration: none;
+  padding: 20px 14px; text-align: center; cursor: pointer; transition: all .2s; text-decoration: none;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
-.cat-card:hover { border-color: var(--orange); background: rgba(232,92,13,0.08); transform: translateY(-2px); }
-.cat-icon { font-size: 1.8rem; margin-bottom: 8px; }
-.cat-name { font-size: .85rem; font-weight: 600; color: var(--white); }
+.cat-card:hover { border-color: var(--orange); background: rgba(26,86,219,0.1); transform: translateY(-2px); }
+.cat-card:hover .cat-icon-wrap { background: var(--orange); color: white; }
+.cat-icon-wrap {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: rgba(26,86,219,0.15); color: var(--orange);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .22s;
+}
+.cat-name { font-size: .85rem; font-weight: 600; color: var(--white); line-height: 1.3; }
 .cat-count { font-size: .75rem; color: var(--light); margin-top: 4px; }
 
 /* ─── Listings Section ─── */
@@ -599,27 +624,62 @@ footer { background: var(--black); padding: 60px 32px 24px; }
 .footer-col a:hover { color: var(--orange); }
 .footer-bottom { border-top: 1px solid var(--dark3); padding-top: 24px; text-align: center; font-size: .8rem; color: var(--grey); }
 
-/* ─── Modals ─── */
+/* ─── Full-page overlays (replaces modals) ─── */
 .modal {
   display: none; position: fixed; inset: 0; z-index: 2000;
-  background: rgba(0,0,0,0.85); align-items: center; justify-content: center;
-  padding: 20px; backdrop-filter: blur(4px);
+  background: rgba(6,15,30,0.75); align-items: center; justify-content: center;
+  padding: 20px; backdrop-filter: blur(6px);
 }
-.modal.open { display: flex; }
+.modal.open { display: flex; animation: fadeOverlay .2s ease; }
+@keyframes fadeOverlay { from { opacity:0 } to { opacity:1 } }
 .modal-box {
-  background: var(--dark2); border: 1px solid var(--mid); border-radius: 16px;
-  padding: 40px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
-  position: relative;
+  background: #0D2247; border: 1px solid var(--mid); border-radius: 20px;
+  width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+  position: relative; box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  animation: slideUp .25s ease;
 }
 .modal-box.wide { max-width: 720px; }
-.modal-close {
-  position: absolute; top: 16px; right: 16px; background: var(--dark3); border: 1px solid var(--mid);
-  color: var(--light); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center;
-  justify-content: center; cursor: pointer; font-size: 1.2rem; line-height: 1;
+@keyframes slideUp { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+
+/* Sticky coloured header inside modal */
+.modal-header {
+  background: linear-gradient(135deg, #0B1F3A, #1A3668);
+  padding: 28px 32px 24px; border-radius: 20px 20px 0 0;
+  position: sticky; top: 0; z-index: 1;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
-.modal-close:hover { color: var(--white); border-color: var(--white); }
-.modal-title { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: var(--white); margin-bottom: 6px; }
-.modal-sub { font-size: .88rem; color: var(--light); margin-bottom: 28px; }
+.modal-body { padding: 28px 32px 32px; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6); border-radius: 50%; width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 1.2rem; line-height: 1; transition: all .2s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.18); color: white; }
+.modal-title { font-family: var(--font-head); font-size: 1.7rem; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+.modal-sub { font-size: .88rem; color: rgba(255,255,255,0.5); }
+
+/* ─── Contact section ─── */
+#contact { background: var(--dark2); }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+.contact-item { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 28px; }
+.contact-icon {
+  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+  background: rgba(26,86,219,0.15); color: var(--orange);
+  display: flex; align-items: center; justify-content: center;
+}
+.contact-item h4 { font-weight: 600; color: var(--white); margin-bottom: 4px; }
+.contact-item p, .contact-item a { font-size: .9rem; color: var(--light); text-decoration: none; }
+.contact-item a:hover { color: var(--orange); }
+
+/* ─── Legal content (Terms / Privacy) ─── */
+.legal-content { font-size: .9rem; color: var(--light); line-height: 1.8; }
+.legal-content h3 { font-family: var(--font-head); font-size: 1.05rem; color: var(--white); margin: 24px 0 8px; }
+.legal-content h3:first-child { margin-top: 0; }
+.legal-content p { margin-bottom: 12px; }
+.legal-content ul { padding-left: 20px; margin-bottom: 12px; }
+.legal-content ul li { margin-bottom: 6px; }
 
 /* ─── Form Elements ─── */
 .form-group { margin-bottom: 16px; }
@@ -665,11 +725,17 @@ select option { background: var(--dark3); color: var(--white); }
 .pay-btn:hover { border-color: var(--orange); color: var(--white); }
 .pay-btn.active { border-color: var(--orange); background: rgba(232,92,13,0.12); color: var(--white); font-weight: 600; }
 #payment-instructions {
-  display: none; padding: 14px; background: rgba(232,92,13,0.06); border: 1px solid rgba(232,92,13,0.3);
-  border-radius: 8px; font-size: .85rem; color: var(--light); line-height: 1.6;
+  display: none; margin-top: 12px;
 }
-#payment-instructions strong { color: var(--white); }
-#payment-instructions a { color: var(--orange); }
+.ecocash-box {
+  background: rgba(26,86,219,0.1); border: 1px solid rgba(26,86,219,0.3);
+  border-radius: 12px; padding: 18px;
+}
+.ecocash-header { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--white); margin-bottom: 14px; }
+.ecocash-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.ecocash-step { display: flex; align-items: center; gap: 12px; font-size: .88rem; color: var(--light); }
+.ecocash-step span { width: 24px; height: 24px; border-radius: 50%; background: var(--orange); color: white; font-size: .72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ecocash-note { font-size: .8rem; color: #34d399; font-weight: 500; }
 
 /* ─── Toast ─── */
 .toast {
@@ -693,7 +759,9 @@ select option { background: var(--dark3); color: var(--white); }
   .form-row { grid-template-columns: 1fr; }
   .cta-banner { margin: 0 16px; }
   .filter-bar { gap: 6px; }
-  .modal-box { padding: 28px 20px; }
+  .modal-body { padding: 20px; }
+  .modal-header { padding: 20px 20px 16px; }
+  .contact-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .footer-grid { grid-template-columns: 1fr; }
@@ -710,6 +778,7 @@ select option { background: var(--dark3); color: var(--white); }
     <li><a href="#browse">Browse</a></li>
     <li><a href="#categories">Categories</a></li>
     <li><a href="#how">How It Works</a></li>
+    <li><a href="#contact">Contact</a></li>
   </ul>
   <span id="nav-user-name"></span>
   <a id="nav-dashboard-link" href="#" style="display:none" class="btn btn-ghost" onclick="openModal('list-modal')">My Listings</a>
@@ -752,22 +821,70 @@ select option { background: var(--dark3); color: var(--white); }
     <h2 class="section-title">Find What Your Project Needs</h2>
     <p class="section-sub">All categories covered — from raw materials to complete turnkey solutions</p>
     <div class="cat-grid">
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🧱</div><div class="cat-name">Bricks &amp; Blocks</div></div>
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">⛏️</div><div class="cat-name">Sand &amp; Aggregates</div></div>
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🪵</div><div class="cat-name">Timber &amp; Roofing</div></div>
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🔩</div><div class="cat-name">Steel &amp; Hardware</div></div>
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🏗️</div><div class="cat-name">Cement &amp; Concrete</div></div>
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🎨</div><div class="cat-name">Paint &amp; Finishes</div></div>
-      <div class="cat-card" onclick="filterListings('equipment',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🚜</div><div class="cat-name">Large Plant Hire</div></div>
-      <div class="cat-card" onclick="filterListings('equipment',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🔧</div><div class="cat-name">Tools &amp; Small Plant</div></div>
-      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">👷</div><div class="cat-name">General Contractors</div></div>
-      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🔌</div><div class="cat-name">Electrical Works</div></div>
-      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🚿</div><div class="cat-name">Plumbing &amp; Water</div></div>
-      <div class="cat-card" onclick="filterListings('professional',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">📐</div><div class="cat-name">Architects</div></div>
-      <div class="cat-card" onclick="filterListings('professional',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">📊</div><div class="cat-name">Quantity Surveyors</div></div>
-      <div class="cat-card" onclick="filterListings('professional',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🏛️</div><div class="cat-name">Structural Engineers</div></div>
-      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🏠</div><div class="cat-name">Roofing Contractor</div></div>
-      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})"><div class="cat-icon">🪟</div><div class="cat-name">Tiles &amp; Flooring</div></div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="9" height="5" rx="1"/><rect x="13" y="4" width="9" height="5" rx="1"/><rect x="2" y="11" width="9" height="5" rx="1"/><rect x="13" y="11" width="9" height="5" rx="1"/></svg></div>
+        <div class="cat-name">Bricks &amp; Blocks</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l4-8 4 4 4-6 4 10H3z"/><path d="M3 21h18"/></svg></div>
+        <div class="cat-name">Sand &amp; Aggregates</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <div class="cat-name">Timber &amp; Roofing</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3-3a1 1 0 000-1.4l-1.6-1.6a1 1 0 00-1.4 0l-3 3z"/><path d="M5 21.7V18l9.5-9.5"/><path d="M5 18l-2.5 2.5"/></svg></div>
+        <div class="cat-name">Steel &amp; Hardware</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+        <div class="cat-name">Cement &amp; Concrete</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+        <div class="cat-name">Paint &amp; Finishes</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('equipment',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+        <div class="cat-name">Large Plant Hire</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('equipment',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
+        <div class="cat-name">Tools &amp; Small Plant</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 20h20M4 20V8l8-6 8 6v12"/><rect x="9" y="14" width="6" height="6"/></svg></div>
+        <div class="cat-name">General Contractors</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div class="cat-name">Electrical Works</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v6M4.93 4.93l4.24 4.24M14.83 9.17l4.24-4.24"/><circle cx="12" cy="14" r="4"/></svg></div>
+        <div class="cat-name">Plumbing &amp; Water</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('professional',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <div class="cat-name">Architects</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('professional',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <div class="cat-name">Quantity Surveyors</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('professional',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="cat-name">Structural Engineers</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('contractor',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+        <div class="cat-name">Roofing Contractor</div>
+      </div>
+      <div class="cat-card" onclick="filterListings('materials',undefined);document.getElementById('browse').scrollIntoView({behavior:'smooth'})">
+        <div class="cat-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20M12 2v20"/></svg></div>
+        <div class="cat-name">Tiles &amp; Flooring</div>
+      </div>
     </div>
   </div>
 </section>
@@ -840,7 +957,46 @@ select option { background: var(--dark3); color: var(--white); }
   </div>
 </section>
 
-<!-- ─── FOOTER ────────────────────────────────────── -->
+<!-- ─── CONTACT ─────────────────────────────────────────── -->
+<section id="contact">
+  <div class="container">
+    <div class="section-label">Contact Us</div>
+    <h2 class="section-title">Get in Touch</h2>
+    <p class="section-sub">We are here to help with listings, enquiries and anything else you need.</p>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
+          <div>
+            <h4>WhatsApp</h4>
+            <a href="https://wa.me/263784264290" target="_blank">+263 78 426 4290</a>
+            <p style="margin-top:4px;font-size:.82rem">Mon–Fri 8am–6pm · Sat 8am–1pm</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <h4>Location</h4>
+            <p>Bulawayo, Zimbabwe</p>
+            <p style="margin-top:4px;font-size:.82rem">Serving all major cities nationwide</p>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--dark2);border:1px solid var(--mid);border-radius:12px;padding:28px;">
+        <h3 style="font-family:var(--font-head);font-size:1.3rem;color:var(--white);margin-bottom:8px">List your business today</h3>
+        <p style="font-size:.9rem;color:var(--light);margin-bottom:20px">Free basic listing. Upgrade anytime. No lock-in contracts.</p>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px" onclick="showListModal()">Get Listed Free →</button>
+        <p style="font-size:.78rem;color:var(--grey);text-align:center;margin-top:12px">Or message us on WhatsApp and we'll help you get set up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────────── -->
 <footer>
   <div class="container">
     <div class="footer-grid">
@@ -848,8 +1004,10 @@ select option { background: var(--dark3); color: var(--white); }
         <div class="footer-logo">ConstructLink Zimbabwe</div>
         <p class="footer-desc">Zimbabwe's online construction marketplace — connecting clients directly with suppliers, contractors and professionals nationwide.</p>
         <div class="footer-contact">
-          <a href="https://wa.me/263784264290">💬 +263 78 426 4290</a>
-          <a href="mailto:info@constructlink.co.zw">✉ info@constructlink.co.zw</a>
+          <a href="https://wa.me/263784264290">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            +263 78 426 4290 (WhatsApp)
+          </a>
         </div>
       </div>
       <div class="footer-col">
@@ -869,13 +1027,15 @@ select option { background: var(--dark3); color: var(--white); }
       </div>
       <div class="footer-col">
         <h4>Company</h4>
-        <a href="#">About ConstructLink</a>
-        <a href="mailto:info@constructlink.co.zw">Contact Us</a>
-        <a href="#">Terms &amp; Conditions</a>
-        <a href="#">Privacy Policy</a>
+        <a href="#contact">Contact Us</a>
+        <a href="#" onclick="openModal('terms-modal');return false;">Terms &amp; Conditions</a>
+        <a href="#" onclick="openModal('privacy-modal');return false;">Privacy Policy</a>
       </div>
     </div>
-    <div class="footer-bottom">© 2025 ConstructLink Zimbabwe. All rights reserved.</div>
+    <div class="footer-bottom">© 2025 ConstructLink Zimbabwe. All rights reserved. &nbsp;·&nbsp;
+      <a href="#" onclick="openModal('terms-modal');return false;" style="color:var(--grey);text-decoration:none">Terms</a> &nbsp;·&nbsp;
+      <a href="#" onclick="openModal('privacy-modal');return false;" style="color:var(--grey);text-decoration:none">Privacy</a>
+    </div>
   </div>
 </footer>
 
@@ -886,151 +1046,246 @@ select option { background: var(--dark3); color: var(--white); }
 <!-- ─── LOGIN MODAL ──────────────────────────────── -->
 <div class="modal" id="login-modal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('login-modal')">×</button>
-    <div class="modal-title">Log In</div>
-    <div class="modal-sub">Access your ConstructLink listings and enquiries</div>
-    <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com"></div>
-    <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="Your password"></div>
-    <div class="form-error" id="login-error"></div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:8px" onclick="loginUser()">Log In</button>
-    <div class="form-switch">Don't have an account? <a onclick="switchToRegister()">Register free →</a></div>
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('login-modal')">×</button>
+      <div class="modal-title">Log In</div>
+      <div class="modal-sub">Access your ConstructLink listings and enquiries</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="Your password"></div>
+      <div class="form-error" id="login-error"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:8px" onclick="loginUser()">Log In</button>
+      <div class="form-switch">Don't have an account? <a onclick="switchToRegister()">Register free →</a></div>
+    </div>
   </div>
 </div>
 
 <!-- ─── REGISTER MODAL ────────────────────────────── -->
 <div class="modal" id="register-modal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('register-modal')">×</button>
-    <div class="modal-title">Create Account</div>
-    <div class="modal-sub">Join ConstructLink — free for buyers and suppliers</div>
-    <div class="form-group"><label>Full Name *</label><input type="text" id="reg-name" placeholder="Your full name"></div>
-    <div class="form-row">
-      <div class="form-group"><label>Email *</label><input type="email" id="reg-email" placeholder="you@email.com"></div>
-      <div class="form-group"><label>WhatsApp / Phone *</label><input type="tel" id="reg-phone" placeholder="+263 77 ..."></div>
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('register-modal')">×</button>
+      <div class="modal-title">Create Account</div>
+      <div class="modal-sub">Join ConstructLink — free for buyers and suppliers</div>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Password *</label><input type="password" id="reg-password" placeholder="Min 6 characters"></div>
-      <div class="form-group"><label>Confirm Password *</label><input type="password" id="reg-confirm" placeholder="Repeat password"></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="reg-name" placeholder="Your full name"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Email *</label><input type="email" id="reg-email" placeholder="you@email.com"></div>
+        <div class="form-group"><label>WhatsApp / Phone *</label><input type="tel" id="reg-phone" placeholder="+263 77 ..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Password *</label><input type="password" id="reg-password" placeholder="Min 6 characters"></div>
+        <div class="form-group"><label>Confirm Password *</label><input type="password" id="reg-confirm" placeholder="Repeat password"></div>
+      </div>
+      <div class="form-error" id="reg-error"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:8px" onclick="registerUser()">Create Account</button>
+      <div class="form-switch">Already have an account? <a onclick="switchToLogin()">Log in →</a></div>
     </div>
-    <div class="form-error" id="reg-error"></div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:8px" onclick="registerUser()">Create Account</button>
-    <div class="form-switch">Already have an account? <a onclick="switchToLogin()">Log in →</a></div>
   </div>
 </div>
 
 <!-- ─── LIST MODAL ────────────────────────────────── -->
 <div class="modal" id="list-modal">
   <div class="modal-box wide">
-    <button class="modal-close" onclick="closeModal('list-modal')">×</button>
-    <div class="modal-title">List Your Business</div>
-    <div class="modal-sub">Takes 2 minutes · Live within 24 hours · Basic listing always FREE</div>
-
-    <div class="form-row">
-      <div class="form-group"><label>Business Name *</label><input type="text" id="ls-business" placeholder="e.g. Ncube Building Supplies"></div>
-      <div class="form-group"><label>WhatsApp Number *</label><input type="tel" id="ls-whatsapp" placeholder="+263 77 ..."></div>
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('list-modal')">×</button>
+      <div class="modal-title">List Your Business</div>
+      <div class="modal-sub">Takes 2 minutes · Live within 24 hours · Basic listing always FREE</div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>City / Town *</label>
-        <select id="ls-city">
-          <option value="">Select city…</option>
-          <option>Bulawayo</option><option>Harare</option><option>Mutare</option><option>Gweru</option>
-          <option>Masvingo</option><option>Kwekwe</option><option>Kadoma</option><option>Beitbridge</option>
-          <option>Victoria Falls</option><option>Bindura</option><option>Other</option>
-        </select>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Business Name *</label><input type="text" id="ls-business" placeholder="e.g. Ncube Building Supplies"></div>
+        <div class="form-group"><label>WhatsApp Number *</label><input type="tel" id="ls-whatsapp" placeholder="+263 77 ..."></div>
       </div>
-      <div class="form-group">
-        <label>Category *</label>
-        <select id="ls-category">
-          <option value="">Select category…</option>
-          <optgroup label="Materials & Supplies">
-            <option>Bricks &amp; Blocks</option><option>Sand &amp; Aggregates</option><option>Cement &amp; Concrete Products</option>
-            <option>Steel &amp; Reinforcing</option><option>Timber &amp; Roofing Materials</option><option>Paint &amp; Finishes</option>
-            <option>Tiles &amp; Floor Coverings</option><option>Plumbing Ware &amp; Sanitary</option><option>Electrical Materials</option>
-            <option>General Hardware &amp; Tools</option><option>Glass &amp; Glazing</option>
-          </optgroup>
-          <optgroup label="Plant & Equipment">
-            <option>Large Plant Hire</option><option>Small Plant &amp; Tool Hire</option><option>Scaffolding Hire</option>
-            <option>Crane &amp; Lifting Equipment</option><option>Construction Transport</option>
-          </optgroup>
-          <optgroup label="Contractors">
-            <option>General Contractor — Full Builds</option><option>Civil &amp; Infrastructure</option>
-            <option>Plumbing Contractor</option><option>Electrical Contractor</option><option>Painting &amp; Plastering</option>
-            <option>Tiling &amp; Flooring</option><option>Roofing Contractor</option><option>Borehole Drilling</option>
-            <option>Demolition &amp; Earthworks</option>
-          </optgroup>
-          <optgroup label="Professional Services">
-            <option>Architect</option><option>Quantity Surveyor</option><option>Structural Engineer</option>
-            <option>Civil Engineer</option><option>Project Manager</option><option>Land Surveyor</option>
-          </optgroup>
-        </select>
-      </div>
-    </div>
-    <div class="form-group"><label>Listing Title *</label><input type="text" id="ls-title" placeholder="e.g. MDC Face Bricks — All Colours In Stock"></div>
-    <div class="form-group"><label>Description — What You Offer</label><textarea id="ls-desc" placeholder="Describe your products or services, delivery options, experience, certifications…"></textarea></div>
-    <div class="form-row">
-      <div class="form-group"><label>Pricing</label><input type="text" id="ls-price" placeholder="e.g. $0.18 / brick, From $300, Quote only"></div>
-      <div class="form-group"><label>Email (optional)</label><input type="email" id="ls-email" placeholder="business@email.com"></div>
-    </div>
-
-    <div style="margin:24px 0 12px"><label style="margin-bottom:12px">Choose Your Plan</label>
-      <div class="plans-grid">
-        <div class="plan-card selected" id="plan-free" onclick="selectPlan('free')">
-          <div class="plan-name">FREE</div>
-          <div class="plan-price">$0/mo</div>
-          <ul><li>Basic listing</li><li>Searchable</li><li>Enquiry button</li><li class="no">Photos</li><li class="no">Verified badge</li><li class="no">Top placement</li></ul>
+      <div class="form-row">
+        <div class="form-group">
+          <label>City / Town *</label>
+          <select id="ls-city">
+            <option value="">Select city…</option>
+            <option>Bulawayo</option><option>Harare</option><option>Mutare</option><option>Gweru</option>
+            <option>Masvingo</option><option>Kwekwe</option><option>Kadoma</option><option>Beitbridge</option>
+            <option>Victoria Falls</option><option>Bindura</option><option>Other</option>
+          </select>
         </div>
-        <div class="plan-card" id="plan-standard" onclick="selectPlan('standard')">
-          <div class="plan-badge">Popular</div>
-          <div class="plan-name">STANDARD</div>
-          <div class="plan-price">$10/mo</div>
-          <ul><li>Full listing</li><li>Searchable</li><li>Enquiry button</li><li>5 photos</li><li>Verified badge</li><li class="no">Top placement</li></ul>
-        </div>
-        <div class="plan-card" id="plan-featured" onclick="selectPlan('featured')">
-          <div class="plan-name">FEATURED</div>
-          <div class="plan-price">$25/mo</div>
-          <ul><li>Full listing</li><li>Searchable</li><li>Enquiry button</li><li>15 photos</li><li>Verified badge</li><li>Top placement ★</li></ul>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="ls-category">
+            <option value="">Select category…</option>
+            <optgroup label="Materials & Supplies">
+              <option>Bricks &amp; Blocks</option><option>Sand &amp; Aggregates</option><option>Cement &amp; Concrete Products</option>
+              <option>Steel &amp; Reinforcing</option><option>Timber &amp; Roofing Materials</option><option>Paint &amp; Finishes</option>
+              <option>Tiles &amp; Floor Coverings</option><option>Plumbing Ware &amp; Sanitary</option><option>Electrical Materials</option>
+              <option>General Hardware &amp; Tools</option><option>Glass &amp; Glazing</option>
+            </optgroup>
+            <optgroup label="Plant & Equipment">
+              <option>Large Plant Hire</option><option>Small Plant &amp; Tool Hire</option><option>Scaffolding Hire</option>
+              <option>Crane &amp; Lifting Equipment</option><option>Construction Transport</option>
+            </optgroup>
+            <optgroup label="Contractors">
+              <option>General Contractor — Full Builds</option><option>Civil &amp; Infrastructure</option>
+              <option>Plumbing Contractor</option><option>Electrical Contractor</option><option>Painting &amp; Plastering</option>
+              <option>Tiling &amp; Flooring</option><option>Roofing Contractor</option><option>Borehole Drilling</option>
+              <option>Demolition &amp; Earthworks</option>
+            </optgroup>
+            <optgroup label="Professional Services">
+              <option>Architect</option><option>Quantity Surveyor</option><option>Structural Engineer</option>
+              <option>Civil Engineer</option><option>Project Manager</option><option>Land Surveyor</option>
+            </optgroup>
+          </select>
         </div>
       </div>
-    </div>
-
-    <div id="payment-section" style="display:none;margin-bottom:20px">
-      <label style="margin-bottom:12px">Payment Method</label>
-      <div class="pay-methods">
-        <button class="pay-btn" id="pay-ecocash" onclick="selectPaymentMethod('ecocash')">💚 EcoCash</button>
-        <button class="pay-btn" id="pay-paynow" onclick="selectPaymentMethod('paynow')">🇿🇼 Paynow Zimbabwe</button>
-        <button class="pay-btn" id="pay-paypal" onclick="selectPaymentMethod('paypal')">🅿 PayPal</button>
-        <button class="pay-btn" id="pay-whatsapp" onclick="selectPaymentMethod('whatsapp')">💬 WhatsApp</button>
+      <div class="form-group"><label>Listing Title *</label><input type="text" id="ls-title" placeholder="e.g. MDC Face Bricks — All Colours In Stock"></div>
+      <div class="form-group"><label>Description — What You Offer</label><textarea id="ls-desc" placeholder="Describe your products or services, delivery options, experience, certifications…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Pricing</label><input type="text" id="ls-price" placeholder="e.g. $0.18 / brick, From $300, Quote only"></div>
+        <div class="form-group"><label>Email (optional)</label><input type="email" id="ls-email" placeholder="business@email.com"></div>
       </div>
-      <div id="payment-instructions"></div>
+      <div style="margin:24px 0 12px"><label style="margin-bottom:12px">Choose Your Plan</label>
+        <div class="plans-grid">
+          <div class="plan-card selected" id="plan-free" onclick="selectPlan('free')">
+            <div class="plan-name">FREE</div>
+            <div class="plan-price">$0/mo</div>
+            <ul><li>Basic listing</li><li>Searchable</li><li>Enquiry button</li><li class="no">Photos</li><li class="no">Verified badge</li><li class="no">Top placement</li></ul>
+          </div>
+          <div class="plan-card" id="plan-standard" onclick="selectPlan('standard')">
+            <div class="plan-badge">Popular</div>
+            <div class="plan-name">STANDARD</div>
+            <div class="plan-price">$5/mo</div>
+            <ul><li>Full listing</li><li>Searchable</li><li>Enquiry button</li><li>5 photos</li><li>Verified badge</li><li class="no">Top placement</li></ul>
+          </div>
+          <div class="plan-card" id="plan-featured" onclick="selectPlan('featured')">
+            <div class="plan-name">FEATURED</div>
+            <div class="plan-price">$10/mo</div>
+            <ul><li>Full listing</li><li>Searchable</li><li>Enquiry button</li><li>15 photos</li><li>Verified badge</li><li>Top placement ★</li></ul>
+          </div>
+        </div>
+      </div>
+      <div id="payment-section" style="display:none;margin-bottom:20px">
+        <div id="payment-instructions"></div>
+      </div>
+      <div class="form-error" id="ls-error"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem" onclick="submitListing()">Submit Listing →</button>
+      <p style="text-align:center;font-size:.78rem;color:var(--grey);margin-top:10px">No lock-in contracts · Cancel anytime · Enquiries go straight to your WhatsApp</p>
     </div>
-
-    <div class="form-error" id="ls-error"></div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem" onclick="submitListing()">Submit Listing →</button>
-    <p style="text-align:center;font-size:.78rem;color:var(--grey);margin-top:10px">No lock-in contracts · Cancel anytime · Enquiries go straight to your WhatsApp</p>
   </div>
 </div>
 
 <!-- ─── ENQUIRY MODAL ─────────────────────────────── -->
 <div class="modal" id="enquiry-modal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('enquiry-modal')">×</button>
-    <div class="modal-title">Send Enquiry</div>
-    <div class="modal-sub">Connecting you with <strong id="enq-target-name">this supplier</strong> · <span id="enq-category"></span></div>
-    <div class="form-row">
-      <div class="form-group"><label>Your Name *</label><input type="text" id="enq-name" placeholder="Your name"></div>
-      <div class="form-group"><label>Your WhatsApp *</label><input type="tel" id="enq-phone" placeholder="+263 77 ..."></div>
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('enquiry-modal')">×</button>
+      <div class="modal-title">Send Enquiry</div>
+      <div class="modal-sub">Connecting you with <strong id="enq-target-name">this supplier</strong> · <span id="enq-category"></span></div>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Quantity / Scope</label><input type="text" id="enq-qty" placeholder="e.g. 2,000 bricks, 1 week hire"></div>
-      <div class="form-group"><label>Project Location</label><input type="text" id="enq-location" placeholder="e.g. Bulawayo, Nkulumane"></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Your Name *</label><input type="text" id="enq-name" placeholder="Your name"></div>
+        <div class="form-group"><label>Your WhatsApp *</label><input type="tel" id="enq-phone" placeholder="+263 77 ..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Quantity / Scope</label><input type="text" id="enq-qty" placeholder="e.g. 2,000 bricks, 1 week hire"></div>
+        <div class="form-group"><label>Project Location</label><input type="text" id="enq-location" placeholder="e.g. Bulawayo, Nkulumane"></div>
+      </div>
+      <div class="form-group"><label>Message / Requirements</label><textarea id="enq-message" placeholder="Describe your project requirements…" style="min-height:80px"></textarea></div>
+      <div class="form-error" id="enq-error"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:4px" onclick="sendEnquiry()">
+        💬 Send via WhatsApp
+      </button>
+      <p style="text-align:center;font-size:.78rem;color:var(--grey);margin-top:10px">ConstructLink takes no commission. You deal directly with the supplier.</p>
     </div>
-    <div class="form-group"><label>Message / Requirements</label><textarea id="enq-message" placeholder="Describe your project requirements…" style="min-height:80px"></textarea></div>
-    <div class="form-error" id="enq-error"></div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:4px" onclick="sendEnquiry()">
-      💬 Send via WhatsApp
-    </button>
-    <p style="text-align:center;font-size:.78rem;color:var(--grey);margin-top:10px">ConstructLink takes no commission. You deal directly with the supplier.</p>
+  </div>
+</div>
+
+<!-- ─── TERMS & CONDITIONS MODAL ──────────────────── -->
+<div class="modal" id="terms-modal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('terms-modal')">×</button>
+      <div class="modal-title">Terms &amp; Conditions</div>
+      <div class="modal-sub">Last updated: January 2025</div>
+    </div>
+    <div class="modal-body">
+      <div class="legal-content">
+        <h3>1. Acceptance of Terms</h3>
+        <p>By accessing and using ConstructLink Zimbabwe ("the Platform"), you accept and agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Platform.</p>
+        <h3>2. Description of Service</h3>
+        <p>ConstructLink Zimbabwe is an online marketplace connecting buyers of construction materials, plant and equipment, contractor services, and professional services with suppliers operating in Zimbabwe. ConstructLink acts solely as a platform facilitating these connections and is not a party to any transaction between users.</p>
+        <h3>3. User Accounts</h3>
+        <p>To list a business or submit an enquiry, you must register an account. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to provide accurate, current, and complete information during registration.</p>
+        <h3>4. Listing Policies</h3>
+        <ul>
+          <li>All listings must represent genuine businesses operating in Zimbabwe.</li>
+          <li>Listings must be accurate and not misleading in any way.</li>
+          <li>ConstructLink reserves the right to reject, suspend, or remove any listing that violates these terms.</li>
+          <li>Paid listings will be activated within 24 hours of payment confirmation.</li>
+          <li>ConstructLink does not guarantee any specific number of enquiries or business outcomes.</li>
+        </ul>
+        <h3>5. Payment Terms</h3>
+        <p>Paid listing plans (Standard at $5/month and Featured at $10/month) are payable via EcoCash to the number provided at the time of listing. Payments are non-refundable once a listing has been activated. ConstructLink reserves the right to modify pricing with reasonable notice.</p>
+        <h3>6. Enquiries and Transactions</h3>
+        <p>ConstructLink facilitates connections between buyers and suppliers but is not responsible for the outcome of any transaction. All transactions are conducted directly between buyer and supplier. ConstructLink takes no commission on any transaction.</p>
+        <h3>7. Prohibited Content</h3>
+        <p>Users may not post listings or content that is false, misleading, defamatory, illegal, or infringes the rights of any third party. Users may not use the Platform for any unlawful purpose.</p>
+        <h3>8. Limitation of Liability</h3>
+        <p>ConstructLink Zimbabwe is provided on an "as is" basis. To the fullest extent permitted by law, ConstructLink disclaims all warranties and shall not be liable for any indirect, incidental, special, or consequential damages arising from use of the Platform.</p>
+        <h3>9. Governing Law</h3>
+        <p>These Terms are governed by the laws of Zimbabwe. Any disputes shall be subject to the jurisdiction of the courts of Zimbabwe.</p>
+        <h3>10. Contact</h3>
+        <p>For queries regarding these Terms, contact us via WhatsApp at <strong>+263 78 426 4290</strong>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PRIVACY POLICY MODAL ───────────────────────── -->
+<div class="modal" id="privacy-modal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('privacy-modal')">×</button>
+      <div class="modal-title">Privacy Policy</div>
+      <div class="modal-sub">Last updated: January 2025</div>
+    </div>
+    <div class="modal-body">
+      <div class="legal-content">
+        <h3>1. Introduction</h3>
+        <p>ConstructLink Zimbabwe ("we", "us", "our") is committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you use the ConstructLink platform.</p>
+        <h3>2. Information We Collect</h3>
+        <ul>
+          <li><strong>Account information:</strong> Name, email address, and phone number provided during registration.</li>
+          <li><strong>Listing information:</strong> Business name, location, category, description, pricing, and contact details submitted for listings.</li>
+          <li><strong>Enquiry information:</strong> Name, WhatsApp number, and message content submitted when sending an enquiry.</li>
+          <li><strong>Usage data:</strong> Information about how you use the Platform.</li>
+        </ul>
+        <h3>3. How We Use Your Information</h3>
+        <ul>
+          <li>To create and manage your account on the Platform.</li>
+          <li>To publish and display your business listing to potential clients.</li>
+          <li>To facilitate enquiries between buyers and suppliers.</li>
+          <li>To communicate with you about your account or listings.</li>
+          <li>To improve the Platform and our services.</li>
+        </ul>
+        <h3>4. Information Sharing</h3>
+        <p>We do not sell, trade, or rent your personal information to third parties. Your listing information (including WhatsApp number) is publicly visible as this is necessary for the service. Enquiry details are shared directly with the relevant supplier via WhatsApp.</p>
+        <h3>5. Data Storage and Security</h3>
+        <p>Your data is stored securely using Google Firebase, which operates globally recognised security standards. We implement appropriate measures to protect your personal information from unauthorised access or disclosure.</p>
+        <h3>6. Your Rights</h3>
+        <ul>
+          <li>You may request access to the personal information we hold about you.</li>
+          <li>You may request correction of inaccurate information.</li>
+          <li>You may request deletion of your account and associated data.</li>
+        </ul>
+        <p>To exercise any of these rights, contact us via WhatsApp at <strong>+263 78 426 4290</strong>.</p>
+        <h3>7. Cookies</h3>
+        <p>The Platform uses Firebase authentication which may use session cookies to keep you logged in. These are necessary for the Platform to function and do not track you across other websites.</p>
+        <h3>8. Changes to This Policy</h3>
+        <p>We may update this Privacy Policy from time to time. Continued use of the Platform after changes constitutes acceptance of the updated policy.</p>
+        <h3>9. Contact Us</h3>
+        <p>Questions about this Privacy Policy? Contact us via WhatsApp at <strong>+263 78 426 4290</strong>.</p>
+      </div>
+    </div>
   </div>
 </div>
 
